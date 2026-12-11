@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ficha vida útil · Aoxlab</title>
+<meta name="description" content="Ficha-piloto de Aoxlab para estimar la vida útil de un producto por su comportamiento microbiológico.">
+<style>
+  :root{
+    --teal:#2ba1d4;
+    --teal-dark:#0f6f96;
+    --navy:#0d2b3a;
+    --ink:#1c2b33;
+    --muted:#5b7280;
+    --line:#d7e1e6;
+    --line-soft:#e8eef1;
+    --bg:#f4f8fa;
+    --white:#ffffff;
+    --green:#1f9d6a;
+    --amber:#c9861a;
+    --red:#c23b3b;
+    --mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px 90px}
+
+  /* header estilo informe */
+  .doc-head{background:var(--navy);color:#fff}
+  .doc-head-inner{max-width:980px;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .doc-head .brand{display:flex;align-items:center;gap:12px}
+  .doc-head .brand-mark{width:38px;height:38px;border-radius:8px;background:var(--teal);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;font-family:var(--mono)}
+  .doc-head .brand-name{font-weight:700;font-size:15px;letter-spacing:.2px}
+  .doc-head .brand-sub{font-size:11px;color:#9fc4d6;text-transform:uppercase;letter-spacing:.5px}
+  .doc-tag{font-family:var(--mono);font-size:11px;color:#9fc4d6;border:1px solid #23485a;border-radius:20px;padding:5px 12px;letter-spacing:.3px}
+
+  .titleblock{padding:36px 0 8px;border-bottom:3px solid var(--teal)}
+  .eyebrow{font-family:var(--mono);font-size:12px;color:var(--teal-dark);letter-spacing:.4px;text-transform:uppercase;font-weight:700}
+  h1{font-size:26px;margin:8px 0 8px;color:var(--navy);letter-spacing:-.2px}
+  .lede{color:var(--muted);font-size:14.5px;max-width:680px;margin:0 0 22px}
+
+  .sec{margin-top:34px}
+  .sec-num{display:inline-flex;align-items:center;gap:10px;margin-bottom:16px}
+  .sec-num b{width:26px;height:26px;border-radius:6px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12.5px;font-family:var(--mono)}
+  .sec-num span{font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.3px}
+  .sec-note{font-size:13.5px;color:var(--muted);margin:-6px 0 16px;max-width:640px}
+
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+  .field.full{grid-column:1 / -1}
+  .field label{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
+  .fld{width:100%;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px;color:var(--ink);outline:none;transition:.12s}
+  .fld:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(43,161,212,.12)}
+  textarea.fld{resize:vertical;font-family:inherit}
+
+  /* tabla tipo informe de laboratorio */
+  .labtable{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--white)}
+  .labtable thead th{background:var(--line-soft);font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  .labtable td{padding:6px 8px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+  .labtable tr:last-child td{border-bottom:0}
+  .labtable input,.labtable select{width:100%;border:1px solid transparent;background:transparent;padding:7px 8px;border-radius:6px;font-size:13.5px;color:var(--ink);outline:none}
+  .labtable input:focus,.labtable select:focus{border-color:var(--teal);background:#fbfdfe}
+  .labtable .num{font-family:var(--mono)}
+  .rm{width:28px;text-align:center}
+  .rm button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;border-radius:6px;padding:4px 6px}
+  .rm button:hover{color:var(--red);background:#fbeaea}
+
+  .addrow{margin-top:10px}
+  .btn{border:0;cursor:pointer;border-radius:8px;font-size:13.5px;font-weight:600;padding:9px 14px;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  .btn-ghost{background:var(--white);border:1px solid var(--line);color:var(--teal-dark)}
+  .btn-ghost:hover{border-color:var(--teal);background:#eef8fc}
+  .btn-primary{background:var(--navy);color:#fff}
+  .btn-primary:hover{background:#123c50}
+
+  .callout{background:#eef8fc;border:1px solid #cfe8f2;border-left:4px solid var(--teal);border-radius:8px;padding:14px 16px;font-size:13.5px;color:#0f4a62}
+  .callout b{color:var(--navy)}
+
+  .actions{display:flex;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap}
+  .action-link{background:none;border:0;color:var(--teal-dark);font-weight:600;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .action-link:hover{color:var(--navy)}
+
+  .json-box{margin-top:20px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--navy)}
+  .json-box .jb-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#0a2029;border-bottom:1px solid #1b3d4d}
+  .json-box .jb-head span{font-family:var(--mono);font-size:11px;color:#9fc4d6;text-transform:uppercase;letter-spacing:.4px}
+  #json-out{margin:0;padding:16px;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:#d6ecf5;white-space:pre;overflow:auto;max-height:420px}
+
+  footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center;font-family:var(--mono)}
+
+  /* estado de an\u00e1lisis */
+  .btn[disabled]{opacity:.55;cursor:not-allowed}
+  .spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .err-box{margin-top:16px;background:#fdecec;border:1px solid #f2c6c6;border-left:4px solid var(--red);border-radius:8px;padding:14px 16px;font-size:13.5px;color:#7a2323}
+
+  /* ============ RESULTADO ============ */
+  .result{margin-top:20px;border:1px solid var(--line);border-radius:12px;background:var(--white);overflow:hidden}
+  .result-head{background:var(--navy);color:#fff;padding:18px 22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .gauge{position:relative;width:76px;height:76px;flex:0 0 auto}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .gtrack{fill:none;stroke:rgba(255,255,255,.15);stroke-width:8}
+  .gauge .gval{fill:none;stroke:var(--teal);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+  .gauge .gnum{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:17px}
+  .result-head .rh-text .rh-eyebrow{font-family:var(--mono);font-size:10.5px;color:#9fc4d6;text-transform:uppercase;letter-spacing:.4px}
+  .result-head .rh-text h3{margin:4px 0 0;font-size:16.5px}
+  .result-head .rh-range{margin-left:auto;text-align:right;font-family:var(--mono)}
+  .result-head .rh-range .n{font-size:20px;font-weight:700}
+  .result-head .rh-range .u{font-size:10.5px;color:#9fc4d6;text-transform:uppercase;letter-spacing:.3px}
+
+  .result-body{padding:22px}
+  .result-body .resumen{font-size:14.5px;color:var(--ink);margin:0 0 22px;max-width:760px}
+
+  .coher-box{display:flex;gap:12px;align-items:flex-start;border-radius:8px;padding:14px 16px;margin-bottom:22px;border-left:4px solid var(--green)}
+  .coher-box.no{border-left-color:var(--red)}
+  .coher-box .tag{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;padding:3px 9px;border-radius:20px;background:var(--green);color:#fff}
+  .coher-box.no .tag{background:var(--red)}
+  .coher-box.si{background:#eef8f2}
+  .coher-box.no{background:#fdecec}
+  .coher-box p{margin:0;font-size:13.5px;color:var(--ink)}
+
+  .res-sub{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:0 0 10px;font-weight:700}
+  .res-block{margin-bottom:24px}
+  ul.res-list{margin:0;padding:0;list-style:none}
+  ul.res-list li{position:relative;padding:8px 0 8px 20px;font-size:13.5px;border-bottom:1px solid var(--line-soft);color:var(--ink)}
+  ul.res-list li:last-child{border-bottom:0}
+  ul.res-list li::before{content:"";position:absolute;left:0;top:15px;width:6px;height:6px;border-radius:50%;background:var(--teal)}
+  ul.res-list.reco li::before{background:var(--amber)}
+
+  details.razon{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+  details.razon summary{cursor:pointer;padding:11px 14px;font-size:13px;font-weight:600;color:var(--teal-dark);list-style:none}
+  details.razon summary::-webkit-details-marker{display:none}
+  details.razon summary::before{content:"▸ ";font-family:var(--mono)}
+  details.razon[open] summary::before{content:"▾ "}
+  details.razon .razon-txt{padding:0 16px 16px;font-size:13px;color:var(--muted);white-space:pre-wrap;line-height:1.6}
+
+  .howto{margin:0 0 22px;padding-left:20px;font-size:13.5px;color:var(--ink);max-width:680px}
+  .howto li{margin:4px 0}
+  .bar{height:8px;border-radius:4px;background:var(--line-soft);overflow:hidden;min-width:90px}
+  .bar i{display:block;height:100%;border-radius:4px}
+  .pct{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+  .lvl{font-family:var(--mono);font-size:10.5px;font-weight:700;text-transform:uppercase;padding:2px 8px;border-radius:20px;color:#fff;white-space:nowrap}
+  .ok-msg{margin-top:16px;background:#eef8f2;border:1px solid #cbe8d8;border-left:4px solid var(--green);border-radius:8px;padding:14px 16px;font-size:13.5px}
+  .btn-out{background:var(--white);border:1px solid var(--navy);color:var(--navy)}
+  .btn-out:hover{background:#eef3f6}
+  .missing{font-size:13px;color:var(--muted);margin:6px 0 0;padding-left:18px}
+  @media print{
+    .doc-head,.addrow,.actions,.rm,.howto,#ai-note{display:none!important}
+    body{background:#fff}
+  }
+  @media (max-width:720px){
+    .labtable{display:block;overflow-x:auto}
+    .field-grid{grid-template-columns:1fr}
+    h1{font-size:22px}
+    .result-head{flex-direction:column;align-items:flex-start}
+    .result-head .rh-range{margin-left:0;text-align:left}
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-head">
+  <div class="doc-head-inner">
+    <div class="brand">
+      <div class="brand-mark">AX</div>
+      <div>
+        <div class="brand-name">AOXLAB S.A.S.</div>
+        <div class="brand-sub">Objetivo 5 · Modelos predictivos</div>
+      </div>
+    </div>
+    <div class="doc-tag">FICHA-PILOTO · REV. 03 · WEB</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="titleblock">
+    <div class="eyebrow">Ficha técnica para modelo predictivo</div>
+    <h1>Vida útil por comportamiento microbiológico</h1>
+    <p class="lede">Diligencia la composición, la microbiología del día 0 y lo que ya sabes por la práctica. La ficha te muestra al instante una lectura preliminar y te permite enviar los datos al laboratorio, que te responde con la estimación de vida útil y su nivel de confiabilidad.</p>
+    <ol class="howto">
+      <li><b>Llena</b> las secciones 01 a 04. Lo que escribes se guarda en este dispositivo mientras trabajas.</li>
+      <li><b>Revisa</b> la lectura preliminar de la sección 05: qué tan cerca del límite está cada microorganismo y qué datos faltan.</li>
+      <li><b>Envía</b> la ficha al laboratorio por correo y queda pendiente de su respuesta. También puedes descargarla o imprimirla.</li>
+    </ol>
+  </div>
+
+  <!-- ============ PRODUCTO ============ -->
+  <section class="sec">
+    <div class="sec-num"><b>01</b><span>Identificación del producto</span></div>
+    <div class="field-grid">
+      <div class="field"><label>Nombre del producto</label>
+        <input id="p-nombre" class="fld" value="Pan de leche con relleno de arequipe"></div>
+      <div class="field"><label>Categoría</label>
+        <input id="p-categoria" class="fld" value="Panificado"></div>
+      <div class="field full"><label>Descripción breve</label>
+        <input id="p-desc" class="fld" value="Pan dulce horneado, con relleno de arequipe, empaque individual"></div>
+      <div class="field"><label>Empaque</label>
+        <input id="p-empaque" class="fld" value="Bolsa plástica sellada, no hermética"></div>
+      <div class="field"><label>Conservación</label>
+        <select id="p-conservacion" class="fld">
+          <option>Temperatura ambiente</option>
+          <option>Refrigeración</option>
+          <option>Congelación</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPOSICIÓN ============ -->
+  <section class="sec">
+    <div class="sec-num"><b>02</b><span>Composición</span></div>
+    <table class="labtable">
+      <thead><tr><th style="width:38%">Ingrediente</th><th style="width:18%">% aprox.</th><th>Rol</th><th class="rm"></th></tr></thead>
+      <tbody id="ingredientes"></tbody>
+    </table>
+    <div class="addrow"><button type="button" class="btn btn-ghost" onclick="addIngrediente()">+ Agregar ingrediente</button></div>
+  </section>
+
+  <!-- ============ MICROBIOLOGÍA ============ -->
+  <section class="sec">
+    <div class="sec-num"><b>03</b><span>Microbiología · día 0</span></div>
+    <p class="sec-note">El conteo con el que sale el producto del proceso, y el límite que marca la norma para cada uno. Esto es lo único sobre lo que hoy se puede construir una hipótesis con fundamento.</p>
+    <table class="labtable">
+      <thead><tr><th style="width:34%">Microorganismo</th><th style="width:28%">Conteo día 0 (UFC/g)</th><th>Límite normativo (UFC/g)</th><th class="rm"></th></tr></thead>
+      <tbody id="micros"></tbody>
+    </table>
+    <div class="addrow"><button type="button" class="btn btn-ghost" onclick="addMicro()">+ Agregar microorganismo</button></div>
+  </section>
+
+  <!-- ============ REFERENCIA HISTÓRICA ============ -->
+  <section class="sec">
+    <div class="sec-num"><b>04</b><span>Lo que ya sabemos por la práctica</span></div>
+    <div class="callout" style="margin-bottom:18px">
+      <b>Control de coherencia:</b> si el modelo dice que este producto dura seis meses y tú sabes que nunca ha durado más de uno, algo está mal en el modelo — no en lo que ya sabes.
+    </div>
+    <div class="field-grid">
+      <div class="field"><label>Vida útil observada hoy en la práctica</label>
+        <input id="h-vidautil" class="fld" value="20-25 días a temperatura ambiente"></div>
+      <div class="field"><label>Fuente de esa referencia</label>
+        <input id="h-fuente" class="fld" value="Muestras retenidas y reclamos de cliente"></div>
+      <div class="field full"><label>Notas adicionales para el modelo</label>
+        <textarea id="h-notas" class="fld" rows="2" placeholder="Cualquier cosa que el laboratorio ya sepa y que el modelo deba respetar"></textarea></div>
+    </div>
+  </section>
+
+  <!-- ============ LECTURA Y ENVÍO ============ -->
+  <section class="sec">
+    <div class="sec-num"><b>05</b><span>Lectura preliminar y envío</span></div>
+    <p class="sec-note">Se actualiza sola mientras llenas la ficha. Es una revisión de los datos, no la estimación final: esa la entrega el laboratorio.</p>
+    <div id="lectura"></div>
+
+    <div class="actions" style="margin-top:22px">
+      <button type="button" class="btn btn-primary" onclick="enviarCorreo()">Enviar al laboratorio por correo</button>
+      <button type="button" class="btn btn-out" onclick="descargarJSON()">Descargar datos</button>
+      <button type="button" class="btn btn-out" onclick="window.print()">Imprimir o guardar PDF</button>
+    </div>
+    <div id="msg-wrap"></div>
+
+    <p id="ai-note" class="sec-note" style="margin-top:22px">¿Tienes cuenta de Claude? <button type="button" class="action-link" onclick="abrirClaude()">Pide una estimación con IA</button> — se abre Claude con tus datos ya cargados.</p>
+  </section>
+
+  <footer>PROGRAMA DE EFICIENCIA DIGITAL Y ADOPCIÓN TECNOLÓGICA AVANZADA · AOXLAB · OBJETIVO 5</footer>
+</div>
+
+<script>
+let ingId = 0, microId = 0;
+
+function rowIngrediente(nombre="", pct="", rol="Estructural"){
+  ingId++;
+  const id = "ing-"+ingId;
+  const tr = document.createElement("tr");
+  tr.id = id;
+  tr.innerHTML = `
+    <td><input value="${escapeHtml(nombre)}" placeholder="Harina de trigo"></td>
+    <td><input class="num" value="${escapeHtml(pct)}" placeholder="60"></td>
+    <td><select>
+      ${["Estructural","Humectante / hidratante","Azúcar","Graso","Relleno","Preservante","Otro"].map(o=>`<option ${o===rol?'selected':''}>${o}</option>`).join("")}
+    </select></td>
+    <td class="rm"><button type="button" onclick="document.getElementById('${id}').remove()">✕</button></td>`;
+  document.getElementById("ingredientes").appendChild(tr);
+}
+
+function rowMicro(nombre="", d0="", limite=""){
+  microId++;
+  const id = "mic-"+microId;
+  const tr = document.createElement("tr");
+  tr.id = id;
+  tr.innerHTML = `
+    <td><input value="${escapeHtml(nombre)}" placeholder="Mohos"></td>
+    <td><input class="num" value="${escapeHtml(d0)}" placeholder="20"></td>
+    <td><input class="num" value="${escapeHtml(limite)}" placeholder="30"></td>
+    <td class="rm"><button type="button" onclick="document.getElementById('${id}').remove()">✕</button></td>`;
+  document.getElementById("micros").appendChild(tr);
+}
+
+function addIngrediente(){ rowIngrediente(); }
+function addMicro(){ rowMicro(); }
+
+/* filas de ejemplo (pan de leche con relleno) */
+rowIngrediente("Harina de trigo","55","Estructural");
+rowIngrediente("Levadura","2","Estructural");
+rowIngrediente("Azúcar","12","Azúcar");
+rowIngrediente("Grasa vegetal","8","Graso");
+rowIngrediente("Arequipe (relleno)","15","Relleno");
+rowIngrediente("Agua","8","Humectante / hidratante");
+
+rowMicro("Mohos","20","30");
+rowMicro("Levaduras","15","30");
+rowMicro("Aerobios mesófilos","800","10000");
+
+function readRows(containerId, fields){
+  const out = [];
+  document.querySelectorAll("#"+containerId+" > tr").forEach(row=>{
+    const inputs = row.querySelectorAll("input, select");
+    const obj = {};
+    fields.forEach((f,i)=> obj[f] = inputs[i].value.trim());
+    if(Object.values(obj).some(v=>v!=="")) out.push(obj);
+  });
+  return out;
+}
+
+function buildDatos(){
+  return {
+    producto: {
+      nombre: document.getElementById("p-nombre").value.trim(),
+      categoria: document.getElementById("p-categoria").value.trim(),
+      descripcion: document.getElementById("p-desc").value.trim(),
+      empaque: document.getElementById("p-empaque").value.trim(),
+      conservacion: document.getElementById("p-conservacion").value
+    },
+    composicion: readRows("ingredientes", ["ingrediente","porcentaje_aprox","rol"]),
+    microbiologia_dia0: readRows("micros", ["microorganismo","conteo_dia0_ufc_g","limite_normativo_ufc_g"]),
+    referencia_practica: {
+      vida_util_observada: document.getElementById("h-vidautil").value.trim(),
+      fuente: document.getElementById("h-fuente").value.trim(),
+      notas: document.getElementById("h-notas").value.trim()
+    }
+  };
+}
+
+/* ===== Configuración: correo del laboratorio que recibe las fichas ===== */
+const CORREO_LAB = "";
+
+function slug(){ return (document.getElementById("p-nombre").value.trim() || "producto").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-"); }
+
+function descargarJSON(){
+  const blob = new Blob([JSON.stringify(buildDatos(), null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "vida-util-"+slug()+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function num(v){ const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; }
+
+function evaluar(){
+  const d = buildDatos();
+  const micros = d.microbiologia_dia0.map(m=>{
+    const c = num(m.conteo_dia0_ufc_g), l = num(m.limite_normativo_ufc_g);
+    let pct = null, nivel = "sin dato";
+    if(c !== null && l !== null){
+      if(l === 0){ nivel = c > 0 ? "fuera" : "ausente"; pct = c > 0 ? 100 : 0; }
+      else { pct = c / l * 100; nivel = pct >= 100 ? "fuera" : pct >= 50 ? "alto" : pct >= 20 ? "medio" : "bajo"; }
+    }
+    return {nombre: m.microorganismo || "(sin nombre)", c, l, pct, nivel};
+  });
+  const faltan = [];
+  if(!d.producto.nombre) faltan.push("Nombre del producto");
+  if(!d.producto.empaque) faltan.push("Tipo de empaque (¿es hermético?)");
+  if(d.composicion.length < 2) faltan.push("Composición con al menos dos ingredientes y su %");
+  const suma = d.composicion.reduce((t,x)=> t + (num(x.porcentaje_aprox)||0), 0);
+  if(d.composicion.length && (suma < 90 || suma > 110)) faltan.push("Los % de composición suman "+Math.round(suma)+"%; revisa que se acerquen a 100%");
+  if(!micros.length) faltan.push("Al menos un microorganismo con conteo y límite");
+  if(micros.some(m=> m.nivel === "sin dato")) faltan.push("Conteo o límite en todas las filas de microbiología");
+  if(!d.referencia_practica.vida_util_observada) faltan.push("Vida útil observada en la práctica");
+  else if(!/\d/.test(d.referencia_practica.vida_util_observada) || !/d[ií]a|semana|mes/i.test(d.referencia_practica.vida_util_observada)) faltan.push("Vida útil observada con unidad (días, semanas) y condición");
+  if(!d.referencia_practica.fuente) faltan.push("Fuente de la referencia práctica");
+  return {d, micros, faltan};
+}
+
+const COLORES = {bajo:"var(--green)", medio:"var(--teal)", alto:"var(--amber)", fuera:"var(--red)", ausente:"var(--green)", "sin dato":"var(--muted)"};
+const TEXTO = {bajo:"Bajo", medio:"Medio", alto:"Alto", fuera:"Fuera de límite", ausente:"Ausente", "sin dato":"Sin dato"};
+
+function renderLectura(){
+  const {micros, faltan} = evaluar();
+  const filas = micros.map(m=>`
+    <tr>
+      <td>${escapeHtml(m.nombre)}</td>
+      <td class="num">${m.c ?? "—"} / ${m.l ?? "—"}</td>
+      <td><div class="bar"><i style="width:${Math.min(100, m.pct ?? 0)}%;background:${COLORES[m.nivel]}"></i></div></td>
+      <td class="pct">${m.pct === null ? "—" : (m.l === 0 ? "—" : Math.round(m.pct)+"%")}</td>
+      <td><span class="lvl" style="background:${COLORES[m.nivel]}">${TEXTO[m.nivel]}</span></td>
+    </tr>`).join("");
+  const peor = micros.filter(m=> m.l !== 0 && m.pct !== null).sort((a,b)=> b.pct - a.pct)[0];
+  let alerta = "";
+  if(micros.some(m=> m.nivel === "fuera")) alerta = `<div class="err-box"><b>Atención:</b> hay microorganismos por encima de su límite desde el día 0. Es un hallazgo de proceso que conviene revisar antes de estimar vida útil.</div>`;
+  else if(peor && peor.pct >= 50) alerta = `<div class="callout" style="border-left-color:var(--amber);background:#fdf6ea;color:#6b4a10"><b>Señal de proceso:</b> ${escapeHtml(peor.nombre)} sale al ${Math.round(peor.pct)}% de su límite desde el día 0. Es el parámetro con menos margen y el candidato más probable a marcar el fin de la vida útil.</div>`;
+  else if(peor) alerta = `<div class="callout"><b>Parámetro a vigilar:</b> ${escapeHtml(peor.nombre)} es el que tiene menos margen (${Math.round(peor.pct)}% del límite en el día 0).</div>`;
+  const completos = 8 - Math.min(8, faltan.length);
+  document.getElementById("lectura").innerHTML = `
+    <table class="labtable">
+      <thead><tr><th>Microorganismo</th><th>Día 0 / límite (UFC/g)</th><th style="width:22%">Margen usado</th><th>%</th><th>Nivel</th></tr></thead>
+      <tbody>${filas || '<tr><td colspan="5" style="color:var(--muted);padding:12px">Agrega microorganismos en la sección 03.</td></tr>'}</tbody>
+    </table>
+    <div style="margin-top:16px">${alerta}</div>
+    <div style="margin-top:16px;font-size:13.5px"><b>Datos completos: ${completos} de 8.</b> ${faltan.length ? "Para una estimación más confiable falta:" : "La ficha tiene lo necesario para enviarla."}</div>
+    ${faltan.length ? `<ul class="missing">${faltan.map(f=>`<li>${escapeHtml(f)}</li>`).join("")}</ul>` : ""}`;
+}
+
+function resumenTexto(){
+  const {d, micros} = evaluar();
+  const L = [];
+  L.push("FICHA-PILOTO · VIDA ÚTIL POR MICROBIOLOGÍA · AOXLAB", "");
+  L.push("Producto: "+d.producto.nombre, "Categoría: "+d.producto.categoria, "Descripción: "+d.producto.descripcion, "Empaque: "+d.producto.empaque, "Conservación: "+d.producto.conservacion, "");
+  L.push("COMPOSICIÓN");
+  d.composicion.forEach(x=> L.push("- "+x.ingrediente+": "+x.porcentaje_aprox+"% ("+x.rol+")"));
+  L.push("", "MICROBIOLOGÍA DÍA 0 (UFC/g)");
+  micros.forEach(m=> L.push("- "+m.nombre+": "+(m.c ?? "—")+" de límite "+(m.l ?? "—")+(m.pct!==null && m.l ? " ("+Math.round(m.pct)+"% del límite)" : "")));
+  L.push("", "REFERENCIA PRÁCTICA", "Vida útil observada: "+d.referencia_practica.vida_util_observada, "Fuente: "+d.referencia_practica.fuente);
+  if(d.referencia_practica.notas) L.push("Notas: "+d.referencia_practica.notas);
+  return L.join("\n");
+}
+
+function enviarCorreo(){
+  const asunto = "Ficha vida útil · " + (document.getElementById("p-nombre").value.trim() || "producto");
+  const cuerpo = "Hola, envío la ficha-piloto para estimar la vida útil de este producto.\n\n" + resumenTexto() + "\n\nQuedo pendiente de la estimación.\n";
+  window.location.href = "mailto:" + encodeURIComponent(CORREO_LAB) + "?subject=" + encodeURIComponent(asunto) + "&body=" + encodeURIComponent(cuerpo);
+  document.getElementById("msg-wrap").innerHTML = `<div class="ok-msg"><b>Se abrió tu correo con la ficha lista.</b> Revisa el destinatario y envíalo. El laboratorio te responderá a ese correo con la estimación de vida útil y su nivel de confiabilidad. Si el correo no se abrió, usa <b>Descargar datos</b> y adjunta el archivo.</div>`;
+}
+
+function abrirClaude(){
+  const prompt = SYSTEM_PROMPT.split("Responde ÚNICAMENTE")[0] + "Responde en español, en texto claro (no JSON), con: rango de días, nivel de confiabilidad (0-100%), si es coherente con la práctica, hallazgos y recomendaciones.\n\n" + resumenTexto();
+  window.open("https://claude.ai/new?q=" + encodeURIComponent(prompt), "_blank", "noopener");
+}
+
+/* guardar borrador en este dispositivo */
+function guardar(){ try{ localStorage.setItem("aoxlab-ficha", JSON.stringify(buildDatos())); }catch(e){} }
+function restaurar(){
+  let d; try{ d = JSON.parse(localStorage.getItem("aoxlab-ficha") || "null"); }catch(e){}
+  if(!d) return;
+  const set=(id,v)=>{ if(v!==undefined) document.getElementById(id).value=v; };
+  set("p-nombre",d.producto.nombre); set("p-categoria",d.producto.categoria); set("p-desc",d.producto.descripcion);
+  set("p-empaque",d.producto.empaque); set("p-conservacion",d.producto.conservacion);
+  set("h-vidautil",d.referencia_practica.vida_util_observada); set("h-fuente",d.referencia_practica.fuente); set("h-notas",d.referencia_practica.notas);
+  document.getElementById("ingredientes").innerHTML=""; document.getElementById("micros").innerHTML="";
+  (d.composicion||[]).forEach(x=> rowIngrediente(x.ingrediente,x.porcentaje_aprox,x.rol));
+  (d.microbiologia_dia0||[]).forEach(x=> rowMicro(x.microorganismo,x.conteo_dia0_ufc_g,x.limite_normativo_ufc_g));
+}
+function refrescar(){ renderLectura(); guardar(); }
+document.addEventListener("input", refrescar);
+document.addEventListener("change", refrescar);
+document.addEventListener("click", e=>{ if(e.target.closest(".rm button, .addrow button")) setTimeout(refrescar,0); });
+restaurar();
+renderLectura();
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+</script>
+</body>
+</html>
